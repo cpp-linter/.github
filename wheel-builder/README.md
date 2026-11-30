@@ -42,7 +42,7 @@ class MyTool(Recipe):
     name = "mytool"
     version_file = "mytool_version.txt"
     platform_variable = "MYTOOL_PLATFORM"
-    platforms = [
+    platforms = (
         Platform(
             "linux-x86_64",
             "manylinux_2_17_x86_64.musllinux_1_1_x86_64",
@@ -52,7 +52,7 @@ class MyTool(Recipe):
         ),
         Platform("macos-arm64", "macosx_{macos}_arm64", "macho-arm64", "macos", "arm64"),
         Platform("windows-x86_64", "win_amd64", "pe-x86_64", "windows", "x86_64"),
-    ]
+    )
 
     def stage(self, platform, version):
         url = URL.format(version=version, platform=platform.name, exe=platform.exe)

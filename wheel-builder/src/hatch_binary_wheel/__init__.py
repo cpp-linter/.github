@@ -16,7 +16,7 @@ between::
         name = "mytool"
         version_file = "mytool_version.txt"
         platform_variable = "MYTOOL_PLATFORM"
-        platforms = [Platform("linux-x86_64", "manylinux_2_17_x86_64", "elf-x86_64", "linux", "x86_64")]
+        platforms = (Platform("linux-x86_64", "manylinux_2_17_x86_64", "elf-x86_64", "linux", "x86_64"),)
 
         def stage(self, platform, version):
             ...

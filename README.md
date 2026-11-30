@@ -3,7 +3,7 @@
 Organization-wide files for [cpp-linter](https://github.com/cpp-linter): the
 [profile README](https://github.com/cpp-linter/.github/blob/main/profile/README.md), the default
 contributing guide, code of conduct, security policy, support page, issue and pull request templates,
-reusable workflows and the brand assets.
+reusable workflows, the wheel build package and repository template, and the brand assets.
 
 [Website](https://cpp-linter.github.io/) ·
 [Get started](https://cpp-linter.github.io/getting-started/) ·
@@ -50,6 +50,11 @@ binary wheel repositories share. A wheel repository's `hatch_build.py` only says
 come from; the package checks every executable, works out the wheel tags and gives hatchling the
 files. The [`hatch-binary-wheel.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/hatch-binary-wheel.yml)
 workflow tests it, and running that workflow by hand on `main` uploads it to PyPI.
+
+[`templates/binary-wheel/`](https://github.com/cpp-linter/.github/tree/main/templates/binary-wheel)
+is a complete wheel repository to start a new one from; the
+[templates README](https://github.com/cpp-linter/.github/blob/main/templates/README.md) lists the
+steps.
 
 ## Brand assets
 

@@ -1,0 +1,44 @@
+name: Test
+
+# Build the wheels from the upstream mytool binaries, then install and test
+# them on every supported platform. The steps are shared with the other
+# binary wheel repositories in cpp-linter/.github; this file only says what is
+# specific to mytool. publish.yml calls this workflow before it uploads
+# anything.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      versions:
+        description: Wheel version, from mytool_version.txt
+        value: ${{ jobs.wheels.outputs.versions }}
+
+permissions: {}
+
+jobs:
+  wheels:
+    permissions:
+      contents: read
+    uses: cpp-linter/.github/.github/workflows/binary-wheels.yml@main
+    with:
+      package: mytool-bin
+      version-file: mytool_version.txt
+      platform-variable: MYTOOL_PLATFORM
+      # TODO: the uv targets that must find a wheel, the runners that test
+      # one (default: Linux, macOS and Windows on x86_64 and arm64) and the
+      # containers (default: Alpine and manylinux2014). See the inputs of
+      # binary-wheels.yml.
+      uv-targets: >-
+        x86_64-manylinux_2_17 x86_64-unknown-linux-musl
+        aarch64-apple-darwin x86_64-pc-windows-msvc
+      runners: >-
+        [
+          {"name": "Linux x86_64", "os": "ubuntu-latest"},
+          {"name": "macOS arm64", "os": "macos-latest"},
+          {"name": "Windows x86_64", "os": "windows-latest"}
+        ]
