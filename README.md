@@ -32,6 +32,16 @@ does the same for the repositories that compile an LLVM tool from source with ci
 calls it for one platform on pull requests, and their `publish.yml` for every platform before the
 PyPI upload.
 
+The rest of a wheel repository's release is shared too:
+[`wheel-release.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/wheel-release.yml)
+checks the release tag, attests the build provenance and attaches the files to the GitHub release
+before `publish.yml` uploads them;
+[`monitor-upstream.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/monitor-upstream.yml)
+opens a pull request when the upstream project has a new release; and
+[`release-drafter.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/release-drafter.yml)
+takes the release version from the repository's version file (`version-file`) and puts install
+notes above the changes (`header-command`).
+
 ## Brand assets
 
 [`branding/`](https://github.com/cpp-linter/.github/tree/main/branding) holds the logos, the social
