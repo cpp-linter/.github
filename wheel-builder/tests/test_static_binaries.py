@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 import tarfile
 
 import pytest
@@ -111,13 +112,16 @@ def test_update_and_stage(tmp_path, release, capsys):
     assert recipe.main(["versions"]) == 0
     assert capsys.readouterr().out.split() == ["23.1.6"]
 
-    for platform in PLATFORMS:
+    # Windows can only build the Windows wheels (see test_recipe.py).
+    for platform in [p for p in PLATFORMS if os.name != "nt" or p.os == "windows"]:
         tag = recipe.build_stage(platform, "23.1.6.1")
         assert (tmp_path / "upstream" / "bin" / f"clangd{platform.exe}").read_bytes() == FAKE[
             platform.name
         ]
     assert tag == "win_arm64"
-    assert recipe.build_stage(recipe.get_platform("macos-amd64"), "23.1.6") == "macosx_10_15_x86_64"
+    if os.name != "nt":
+        macos = recipe.get_platform("macos-amd64")
+        assert recipe.build_stage(macos, "23.1.6") == "macosx_10_15_x86_64"
     assert (tmp_path / "upstream" / "LICENSE.TXT").is_file()
     assert (tmp_path / "upstream" / "data" / "lib/clang/23/include/stddef.h").is_file()
 
