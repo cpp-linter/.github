@@ -16,6 +16,15 @@ The other cpp-linter repositories call the workflows in
 `uses: cpp-linter/.github/.github/workflows/<file>.yml@main`, so a change to one of them reaches
 every repository that calls it on its next run. `main.yml` only runs this repository's own checks.
 
+[`binary-wheels.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/binary-wheels.yml)
+builds and tests the Python wheels of the repositories that repackage prebuilt binaries
+([ccache-wheel](https://github.com/cpp-linter/ccache-wheel),
+[llvm-cov-wheel](https://github.com/cpp-linter/llvm-cov-wheel),
+[clangd-wheel](https://github.com/cpp-linter/clangd-wheel)). Each of them calls it from its own
+`test.yml` with what is specific to it: the package name, the version file, the platforms to test
+on. The upload to PyPI stays in each repository's `publish.yml`, because PyPI trusted publishing
+does not work from inside a reusable workflow.
+
 ## Brand assets
 
 [`branding/`](https://github.com/cpp-linter/.github/tree/main/branding) holds the logos, the social
