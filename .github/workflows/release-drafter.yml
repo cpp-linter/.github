@@ -27,7 +27,8 @@ on:
         description: >-
           A command that prints the Markdown to put above the changes. It runs
           in the repository with VERSION (the release version) and
-          UPSTREAM_VERSION (VERSION without a .postN suffix) set.
+          UPSTREAM_VERSION (VERSION without a .postN suffix) set, so it needs
+          version-file.
 
 jobs:
   update_release_draft:
@@ -41,6 +42,8 @@ jobs:
         if: inputs.version-file || inputs.header-command
         with:
           persist-credentials: false
+          # Read the version and the header from the release target.
+          ref: ${{ inputs.commitish }}
 
       - name: Read the version and the header
         id: header
@@ -49,6 +52,12 @@ jobs:
           VERSION_FILE: ${{ inputs.version-file }}
           HEADER_COMMAND: ${{ inputs.header-command }}
         run: |
+          if [ -n "$HEADER_COMMAND" ] && [ -z "$VERSION_FILE" ]; then
+            # Without version-file, Release Drafter calculates the version
+            # itself, after this step: the header could not know it.
+            echo "::error::header-command needs version-file"
+            exit 1
+          fi
           if [ -n "$VERSION_FILE" ]; then
             VERSION=$(cat "$VERSION_FILE")
             echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -64,7 +73,7 @@ jobs:
           fi
 
       # Draft your next Release notes as Pull Requests are merged into the default branch
-      - uses: release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0 # v7.10.0
+      - uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         if: steps.header.outcome == 'skipped'
         with:
           commitish: '${{ inputs.commitish }}'
@@ -72,11 +81,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The same, with the version from version-file and the header.
-      - uses: release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0 # v7.10.0
+      - uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         if: steps.header.outcome == 'success'
         with:
           commitish: '${{ inputs.commitish }}'
           version: ${{ steps.header.outputs.version }}
+          # Name and tag the release with the version as it is: Release
+          # Drafter would cut a .postN suffix from $RESOLVED_VERSION.
+          name: v${{ steps.header.outputs.version }}
+          tag: v${{ steps.header.outputs.version }}
           header: ${{ steps.header.outputs.header }}
           config-name: github:cpp-linter/.github:/.github/release-drafter.yml
         env:
