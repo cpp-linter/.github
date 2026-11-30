@@ -25,6 +25,13 @@ builds and tests the Python wheels of the repositories that repackage prebuilt b
 on. The upload to PyPI stays in each repository's `publish.yml`, because PyPI trusted publishing
 does not work from inside a reusable workflow.
 
+[`source-wheels.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/source-wheels.yml)
+does the same for the repositories that compile an LLVM tool from source with cibuildwheel
+([clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements),
+[clang-include-cleaner](https://github.com/cpp-linter/clang-include-cleaner)): their `test.yml`
+calls it for one platform on pull requests, and their `publish.yml` for every platform before the
+PyPI upload.
+
 ## Brand assets
 
 [`branding/`](https://github.com/cpp-linter/.github/tree/main/branding) holds the logos, the social
