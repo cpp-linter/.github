@@ -1,4 +1,5 @@
 import json
+import os
 import zipfile
 from pathlib import Path
 
@@ -123,6 +124,10 @@ def test_build_wheel(project, monkeypatch, platform, tag, script):
 
     monkeypatch.setenv("FAKETOOL_PLATFORM", platform)
     monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    if os.name == "nt" and not platform.startswith("windows"):
+        with pytest.raises(ValueError, match="executable bit"):
+            WheelBuilder(str(project)).build(directory=str(project / "dist"))
+        return
     wheel = Path(next(WheelBuilder(str(project)).build(directory=str(project / "dist"))))
     assert wheel.name == f"faketool_bin-1.2.3-py3-none-{tag}.whl"
     with zipfile.ZipFile(wheel) as archive:

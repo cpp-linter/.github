@@ -88,7 +88,8 @@ bypass-selection = true
 ```
 
 Then `python hatch_build.py platforms` lists the platforms, and
-`MYTOOL_PLATFORM=<platform> python -m build --wheel` builds one wheel. The shared
+`MYTOOL_PLATFORM=<platform> python -m build --wheel` builds one wheel, for any platform, on
+Linux or macOS (Windows cannot give the executables their executable bit). The shared
 [`binary-wheels.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/binary-wheels.yml)
 workflow builds and tests all of them.
 

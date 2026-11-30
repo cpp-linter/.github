@@ -188,6 +188,13 @@ class Recipe:
     def build_stage(self, platform: Platform, version: str) -> str:
         """Stage the files of one wheel in upstream/; return its platform tag."""
         log(f"{self.name} {version} for {platform.name}")
+        if os.name == "nt" and platform.os != "windows":
+            # The wheel takes each file's mode from the file system, and
+            # Windows has no executable bit to give the scripts.
+            raise ValueError(
+                f"build the {platform.name} wheel on Linux or macOS: on Windows its "
+                "executables would lose their executable bit"
+            )
         staged = self.stage(platform, version)
         if not staged.scripts:
             raise ValueError(f"{self.name}: no executables for {platform.name}")
