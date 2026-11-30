@@ -42,6 +42,15 @@ opens a pull request when the upstream project has a new release; and
 takes the release version from the repository's version file (`version-file`) and puts install
 notes above the changes (`header-command`).
 
+## hatch-binary-wheel
+
+[`wheel-builder/`](https://github.com/cpp-linter/.github/tree/main/wheel-builder) is the
+[hatch-binary-wheel](https://pypi.org/project/hatch-binary-wheel/) package, the build code the
+binary wheel repositories share. A wheel repository's `hatch_build.py` only says where its files
+come from; the package checks every executable, works out the wheel tags and gives hatchling the
+files. The [`hatch-binary-wheel.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/hatch-binary-wheel.yml)
+workflow tests it, and running that workflow by hand on `main` uploads it to PyPI.
+
 ## Brand assets
 
 [`branding/`](https://github.com/cpp-linter/.github/tree/main/branding) holds the logos, the social
