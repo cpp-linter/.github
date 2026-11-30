@@ -154,6 +154,11 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
           ARCH: ${{ matrix.arch }}
         run: |
+          # cibuildwheel's selectors for the runner's own architecture.
+          case "$ARCH/$RUNNER_ARCH" in
+            native/X64 | auto/X64 | auto64/X64) ARCH=x86_64 ;;
+            native/ARM64 | auto/ARM64 | auto64/ARM64) ARCH=aarch64 ;;
+          esac
           case "$RUNNER_OS/$RUNNER_ARCH/$PLATFORM/$ARCH" in
             Linux/X64/manylinux/x86_64 | Linux/ARM64/manylinux/aarch64) echo "test=true" >> "$GITHUB_OUTPUT" ;;
             *) echo "test=false" >> "$GITHUB_OUTPUT" ;;
