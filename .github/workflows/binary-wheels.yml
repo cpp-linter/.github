@@ -154,7 +154,11 @@ jobs:
           PLATFORM_VARIABLE: ${{ inputs.platform-variable }}
         run: |
           for version in $VERSIONS; do
-            for platform in $(python hatch_build.py platforms); do
+            # Ask for the platforms with the version set, in case a version
+            # has fewer of them.
+            platforms=$(env ${VERSION_VARIABLE:+"$VERSION_VARIABLE=$version"} \
+              python hatch_build.py platforms)
+            for platform in $platforms; do
               env "$PLATFORM_VARIABLE=$platform" \
                 ${VERSION_VARIABLE:+"$VERSION_VARIABLE=$version"} \
                 python -m build --wheel --outdir dist
