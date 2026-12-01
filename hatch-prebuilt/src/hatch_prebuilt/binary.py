@@ -35,7 +35,7 @@ def check_binary(data: bytes, expected: str) -> str | None:
         machine = struct.unpack(endian + "H", data[18:20])[0]
         if machine != ELF_MACHINES[arch]:
             raise ValueError(f"ELF machine {machine}, expected {expected}")
-        if static and (b"/lib/ld-" in data[:4096] or b"/lib64/ld-" in data[:4096]):
+        if static and _elf_has_interpreter(data, endian):
             raise ValueError("expected a static binary, found a program interpreter")
         return None
     if expected == "macho-universal":
@@ -74,6 +74,24 @@ def check_binary(data: bytes, expected: str) -> str | None:
             raise ValueError(f"not an {arch} PE file")
         return None
     raise ValueError(f"unknown check {expected!r}")
+
+
+def _elf_has_interpreter(data: bytes, endian: str) -> bool:
+    """Whether an ELF file has a PT_INTERP program header, i.e. needs a
+    dynamic loader."""
+    if data[4] == 2:  # ELF64
+        phoff = struct.unpack(endian + "Q", data[0x20:0x28])[0]
+        phentsize, phnum = struct.unpack(endian + "HH", data[0x36:0x3A])
+    else:  # ELF32
+        phoff = struct.unpack(endian + "I", data[0x1C:0x20])[0]
+        phentsize, phnum = struct.unpack(endian + "HH", data[0x2A:0x2E])
+    for i in range(phnum):
+        start = phoff + i * phentsize
+        if start + 4 > len(data):
+            raise ValueError("truncated ELF program headers")
+        if struct.unpack(endian + "I", data[start : start + 4])[0] == 3:  # PT_INTERP
+            return True
+    return False
 
 
 def macos_tag(template: str, minimums: set[str]) -> str:

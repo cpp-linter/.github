@@ -97,6 +97,12 @@ class StaticBinariesRecipe(Recipe):
                 f" (known: {', '.join(versions)})"
             )
         entry = versions[llvm]
+        extras = ["license"] + (["resource_headers"] if self.resource_headers else [])
+        if not self._complete(entry, extras):
+            raise ValueError(
+                f"sources.json does not pin every file of {', '.join(self.tools)} for LLVM"
+                f" {llvm}; run `python hatch_build.py update`"
+            )
         tag, pins = entry["tag"], entry["files"][platform.name]
         major = llvm.split(".")[0]
         scripts = {
@@ -127,7 +133,8 @@ class StaticBinariesRecipe(Recipe):
         extras = ["license"] + (["resource_headers"] if self.resource_headers else [])
         added = []
         for major, release in index["versions"].items():
-            if int(major) < self.min_major or release["version"] in sources["versions"]:
+            existing = sources["versions"].get(release["version"])
+            if int(major) < self.min_major or (existing and self._complete(existing, extras)):
                 continue
             if not all(tool in release["tools"] for tool in self.tools):
                 continue  # built before the static binaries had these tools
@@ -154,6 +161,12 @@ class StaticBinariesRecipe(Recipe):
                     )
                 entry[key] = release[key]["sha512"]
             entry["files"] = files
+            if existing:
+                # A tool was added to the recipe: keep the pins already
+                # recorded, which must not change.
+                for name, pin in _pins(existing):
+                    if dict(_pins(entry)).get(name, pin) != pin:
+                        raise ValueError(f"{release['tag']}: the SHA-512 of {name} changed")
             sources["versions"][release["version"]] = entry
             added.append(release["version"])
 
@@ -174,6 +187,14 @@ class StaticBinariesRecipe(Recipe):
         self.sources_file.write_text(json.dumps(sources, indent=2) + "\n", encoding="utf-8")
         return added
 
+    def _complete(self, entry: dict, extras: list[str]) -> bool:
+        """Whether a sources.json entry pins every file the recipe packages."""
+        return all(key in entry for key in extras) and all(
+            tool in entry["files"].get(platform.name, {})
+            for platform in self.platforms
+            for tool in self.tools
+        )
+
     def commands(self):
         def versions(args: list[str]) -> int:
             print("\n".join(self.load_sources()["versions"]))
@@ -184,3 +205,13 @@ class StaticBinariesRecipe(Recipe):
             return 0
 
         return {"versions": versions, "update": update}
+
+
+def _pins(entry: dict):
+    """(file, SHA-512) of every pin in a sources.json entry."""
+    for key in ("license", "resource_headers"):
+        if key in entry:
+            yield key, entry[key]
+    for platform, tools in entry["files"].items():
+        for tool, pin in tools.items():
+            yield f"{tool} for {platform}", pin

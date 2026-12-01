@@ -16,6 +16,11 @@ def test_elf():
     with pytest.raises(ValueError, match="program interpreter"):
         check_binary(elf(62, interpreter=True), "elf-x86_64")
     assert check_binary(elf(62, interpreter=True), "elf-dynamic-x86_64") is None
+    assert check_binary(elf(22, big_endian=True, interpreter=True), "elf-dynamic-s390x") is None
+    with pytest.raises(ValueError, match="program interpreter"):
+        check_binary(elf(183, interpreter=True), "elf-aarch64")
+    with pytest.raises(ValueError, match="truncated"):
+        check_binary(elf(62)[:66], "elf-x86_64")
     with pytest.raises(ValueError, match="not an ELF"):
         check_binary(pe(0x8664), "elf-x86_64")
 

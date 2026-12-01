@@ -41,6 +41,7 @@ jobs:
         with:
           enable-cache: false
       - name: Run the tests
+        shell: bash # PowerShell would not expand $PYTHON
         env:
           PYTHON: ${{ matrix.python }}
         run: uv run --python "$PYTHON" --group test pytest -v

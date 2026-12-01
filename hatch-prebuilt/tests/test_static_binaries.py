@@ -149,3 +149,28 @@ def test_tool_missing_from_old_release(tmp_path, release):
         tools = ["llvm-cov"]
 
     assert LlvmCov(tmp_path).update_sources() == []
+
+
+def test_tool_added_to_recipe(tmp_path, release):
+    class OnlyClangd(StaticBinariesRecipe):
+        tools = ("clangd",)
+        min_major = 18
+
+    OnlyClangd(tmp_path).update_sources()
+    recipe = Clangd(tmp_path)  # now with the resource headers too
+    with pytest.raises(ValueError, match="does not pin every file"):
+        recipe.stage(PLATFORMS[0], "23.1.6")
+    assert recipe.update_sources() == ["23.1.6"]
+    assert "resource_headers" in recipe.load_sources()["versions"]["23.1.6"]
+    assert recipe.update_sources() == []
+
+
+def test_recorded_pin_changed(tmp_path, release):
+    recipe = Clangd(tmp_path)
+    recipe.update_sources()
+    sources = recipe.load_sources()
+    del sources["versions"]["23.1.6"]["resource_headers"]
+    sources["versions"]["23.1.6"]["license"] = "0" * 128
+    recipe.sources_file.write_text(json.dumps(sources))
+    with pytest.raises(ValueError, match="SHA-512 of license changed"):
+        recipe.update_sources()

@@ -29,10 +29,9 @@ jobs:
       package: mytool-bin
       version-file: mytool_version.txt
       platform-variable: MYTOOL_PLATFORM
-      # TODO: the uv targets that must find a wheel, the runners that test
-      # one (default: Linux, macOS and Windows on x86_64 and arm64) and the
-      # containers (default: Alpine and manylinux2014). See the inputs of
-      # binary-wheels.yml.
+      # TODO: the uv targets that must find a wheel, and the runners and
+      # containers that install and test one, matching the platforms in
+      # hatch_build.py. See the inputs of binary-wheels.yml.
       uv-targets: >-
         x86_64-manylinux_2_17 x86_64-unknown-linux-musl
         aarch64-apple-darwin x86_64-pc-windows-msvc
@@ -41,4 +40,13 @@ jobs:
           {"name": "Linux x86_64", "os": "ubuntu-latest"},
           {"name": "macOS arm64", "os": "macos-latest"},
           {"name": "Windows x86_64", "os": "windows-latest"}
+        ]
+      # Only the Linux architectures that have a wheel.
+      containers: >-
+        [
+          {"name": "Alpine x86_64 (musl)", "os": "ubuntu-latest",
+           "image": "python:3.13-alpine", "python": "python3"},
+          {"name": "manylinux2014 x86_64 (glibc 2.17)", "os": "ubuntu-latest",
+           "image": "quay.io/pypa/manylinux2014_x86_64",
+           "python": "/opt/python/cp312-cp312/bin/python"}
         ]

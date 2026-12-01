@@ -6,13 +6,16 @@ import struct
 
 
 def elf(machine: int, *, big_endian: bool = False, interpreter: bool = False) -> bytes:
+    """A 64-bit ELF executable with a PT_LOAD and, for a dynamic one, a
+    PT_INTERP program header."""
     endian = ">" if big_endian else "<"
+    types = [1] + ([3] if interpreter else [])  # PT_LOAD, PT_INTERP
     header = b"\x7fELF" + bytes([2, 2 if big_endian else 1]) + bytes(10)
-    header += struct.pack(endian + "HH", 2, machine)
-    body = header.ljust(64, b"\0")
-    if interpreter:
-        body += b"/lib64/ld-linux-x86-64.so.2\0"
-    return body.ljust(256, b"\0")
+    header += struct.pack(endian + "HHI", 2, machine, 1)  # e_type, e_machine, e_version
+    header += struct.pack(endian + "QQQ", 0, 64, 0)  # e_entry, e_phoff, e_shoff
+    header += struct.pack(endian + "IHHHHHH", 0, 64, 56, len(types), 0, 0, 0)
+    phdrs = b"".join(struct.pack(endian + "II", t, 0).ljust(56, b"\0") for t in types)
+    return (header + phdrs).ljust(256, b"\0")
 
 
 def macho(cpu: int, minos: str = "11.0", *, old_style: bool = False) -> bytes:

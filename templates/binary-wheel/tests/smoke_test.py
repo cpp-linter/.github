@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -42,7 +43,7 @@ def main() -> int:
     print(output.strip())
     # A .postN wheel ships the same upstream version.
     upstream = args.version.split(".post")[0]
-    if upstream not in output:
+    if not re.search(rf"(?<![\d.]){re.escape(upstream)}(?![\d.])", output):
         raise SystemExit(f"expected mytool {upstream}")
 
     print("OK")
