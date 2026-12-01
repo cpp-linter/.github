@@ -141,5 +141,6 @@ jobs:
           header: ${{ steps.header.outputs.header }}
           publish: ${{ steps.released.outputs.publish == 'true' }}
           config-name: github:cpp-linter/.github:/.github/release-drafter.yml
-        env:
-          GITHUB_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          # The App's token: a release published with the workflow's token
+          # would not start publish.yml.
+          token: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
