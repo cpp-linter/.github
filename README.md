@@ -27,31 +27,30 @@ calls it from its own `test.yml` with what is specific to it: the package name, 
 the platforms to test on. The upload to PyPI stays in each repository's `publish.yml`, because
 PyPI trusted publishing does not work from inside a reusable workflow.
 
-The rest of a wheel repository's release is shared too:
+The rest of a wheel repository's automation is shared too:
+[`wheel-automation.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/wheel-automation.yml)
+runs pre-commit and labels pull requests, drafts and publishes the releases, and opens a pull
+request when the upstream project has a new release (through
+[`monitor-upstream.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/monitor-upstream.yml)
+and
+[`release-drafter.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/release-drafter.yml));
 [`wheel-release.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/wheel-release.yml)
 checks the release tag, attests the build provenance and attaches the files to the GitHub release
-before `publish.yml` uploads them;
-[`monitor-upstream.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/monitor-upstream.yml)
-opens a pull request when the upstream project has a new release; and
-[`release-drafter.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/release-drafter.yml)
-takes the release version from the repository's version file (`version-file`) and puts install
-notes above the changes (`header-command`).
+before `publish.yml` uploads them. With the cpp-linter-publisher GitHub App, a new upstream
+release goes to PyPI without anyone.
 
 ## Binary wheel repositories
 
 The wheel repositories build their wheels with
-[hatch-prebuilt](https://github.com/cpp-linter/hatch-prebuilt): their `hatch_build.py` only says
-where the files come from, and the package checks every executable, works out the wheel tags and
-gives hatchling the files. To start a new one, copy the repository closest to it and rename:
+[hatch-prebuilt](https://github.com/cpp-linter/hatch-prebuilt). A tool from the
+[static binaries](https://github.com/cpp-linter/clang-tools-static-binaries) needs only its name in
+`pyproject.toml`; a tool whose upstream publishes its own binaries, like
+[ccache-wheel](https://github.com/cpp-linter/ccache-wheel), says where they come from in
+`hatch_build.py`.
 
-- a tool from the [static binaries](https://github.com/cpp-linter/clang-tools-static-binaries):
-  [clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements-wheel), whose
-  `hatch_build.py` is a `StaticBinariesRecipe` that names the tool;
-- a tool whose upstream publishes its own binaries:
-  [ccache-wheel](https://github.com/cpp-linter/ccache-wheel).
-
-Then add a [pending trusted publisher](https://pypi.org/manage/account/publishing/) on PyPI
-(workflow `publish.yml`, environment `pypi`) and on TestPyPI (environment `testpypi`).
+The [runbooks](https://github.com/cpp-linter/.github/tree/main/runbooks) say how releases work,
+what the one-time setup is, and how to start a new wheel repository:
+`python runbooks/new-wheel.py <tool>` writes one.
 
 ## Brand assets
 
