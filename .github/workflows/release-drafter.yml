@@ -4,6 +4,14 @@ name: Release Drafter
 # whose version follows its upstream project, passes version-file so the draft
 # takes that version instead of one calculated from the pull request labels,
 # and header-command to put install notes above the list of changes.
+#
+# With publish: true, the draft of a version-file version that has no
+# published release yet is published right away, by the cpp-linter-publisher
+# GitHub App (the RELEASE_APP_CLIENT_ID variable and the
+# RELEASE_APP_PRIVATE_KEY secret, passed with `secrets: inherit`), so that
+# the release starts the repository's publish.yml: a release published with
+# the workflow's own token would not start any workflow. So merging a change
+# to the version file releases that version.
 
 on:
   workflow_call:
@@ -29,6 +37,17 @@ on:
           in the repository with VERSION (the release version) and
           UPSTREAM_VERSION (VERSION without a .postN suffix) set, so it needs
           version-file.
+      publish:
+        required: false
+        type: boolean
+        default: false
+        description: >-
+          Publish the release when the version in version-file has no
+          published release yet. Needs version-file and the App.
+    secrets:
+      RELEASE_APP_PRIVATE_KEY:
+        description: The private key of the cpp-linter-publisher App
+        required: false
 
 jobs:
   update_release_draft:
@@ -72,6 +91,35 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Check whether this version is released
+        id: released
+        if: inputs.publish && steps.header.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.header.outputs.version }}
+          APP: ${{ vars.RELEASE_APP_CLIENT_ID != '' }}
+        run: |
+          # Draft releases have no tag yet, so this finds published ones only.
+          if gh api "repos/$GH_REPO/releases/tags/v$VERSION" --silent 2>/dev/null; then
+            echo "v$VERSION is already released."
+          elif [ "$APP" = true ]; then
+            echo "v$VERSION has no release yet: publishing it."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::v$VERSION has no release yet. Publish the draft by hand: without the cpp-linter-publisher App, a release published here would not start publish.yml."
+          fi
+
+      - name: Get a cpp-linter-publisher token
+        id: app
+        if: steps.released.outputs.publish == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write # publish the release
+          permission-pull-requests: read # list the merged pull requests
+
       # Draft your next Release notes as Pull Requests are merged into the default branch
       - uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         if: steps.header.outcome == 'skipped'
@@ -91,6 +139,8 @@ jobs:
           name: v${{ steps.header.outputs.version }}
           tag: v${{ steps.header.outputs.version }}
           header: ${{ steps.header.outputs.header }}
+          publish: ${{ steps.released.outputs.publish == 'true' }}
           config-name: github:cpp-linter/.github:/.github/release-drafter.yml
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The App's token: a release published with the workflow's token
+          # would not start publish.yml.
+          token: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
