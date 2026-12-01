@@ -19,9 +19,7 @@ every repository that calls it on its next run. `main.yml` only runs this reposi
 The Python wheel repositories (clang-include-cleaner-wheel, clang-apply-replacements-wheel,
 ccache-wheel and the rest) share their build, test and release workflows, their build plugin
 [hatch-prebuilt](https://pypi.org/project/hatch-prebuilt/) and their runbooks in
-[cpp-linter/wheels](https://github.com/cpp-linter/wheels). `binary-wheels.yml`,
-`wheel-release.yml` and `monitor-upstream.yml` are still here until every wheel repository calls
-the ones there.
+[cpp-linter/wheels](https://github.com/cpp-linter/wheels).
 
 `release-drafter.yml` takes the release version from the repository's version file
 (`version-file`), puts install notes above the changes (`header-command`) and, with
