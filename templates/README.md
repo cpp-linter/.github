@@ -7,7 +7,7 @@ publishes prebuilt binaries, like
 [ccache-wheel](https://github.com/cpp-linter/ccache-wheel) and
 [llvm-cov-wheel](https://github.com/cpp-linter/llvm-cov-wheel). Everything the wheel
 repositories have in common lives here, in
-[hatch-prebuilt](../hatch-prebuilt) and the [shared workflows](../.github/workflows), so a new
+[hatch-prebuilt](https://github.com/cpp-linter/hatch-prebuilt) and the [shared workflows](../.github/workflows), so a new
 repository is these files plus what is specific to its tool:
 
 1. Create the repository `cpp-linter/<tool>-wheel` and copy `binary-wheel/` into it, dot files

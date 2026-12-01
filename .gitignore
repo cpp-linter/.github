@@ -21,9 +21,3 @@ venv/
 .DS_Store
 Thumbs.db
 
-# hatch-prebuilt
-hatch-prebuilt/dist/
-hatch-prebuilt/uv.lock
-.coverage
-__pycache__/
-.pytest_cache/

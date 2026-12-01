@@ -3,7 +3,7 @@
 Organization-wide files for [cpp-linter](https://github.com/cpp-linter): the
 [profile README](https://github.com/cpp-linter/.github/blob/main/profile/README.md), the default
 contributing guide, code of conduct, security policy, support page, issue and pull request templates,
-reusable workflows, the wheel build package and repository template, and the brand assets.
+reusable workflows, the wheel repository template and the brand assets.
 
 [Website](https://cpp-linter.github.io/) ·
 [Get started](https://cpp-linter.github.io/getting-started/) ·
@@ -42,14 +42,12 @@ opens a pull request when the upstream project has a new release; and
 takes the release version from the repository's version file (`version-file`) and puts install
 notes above the changes (`header-command`).
 
-## hatch-prebuilt
+## Binary wheel repositories
 
-[`hatch-prebuilt/`](https://github.com/cpp-linter/.github/tree/main/hatch-prebuilt) is the
-[hatch-prebuilt](https://pypi.org/project/hatch-prebuilt/) package, the build code the
-binary wheel repositories share. A wheel repository's `hatch_build.py` only says where its files
-come from; the package checks every executable, works out the wheel tags and gives hatchling the
-files. The [`hatch-prebuilt.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/hatch-prebuilt.yml)
-workflow tests it, and running that workflow by hand on `main` uploads it to PyPI.
+The repositories that repackage prebuilt executables build their wheels with
+[hatch-prebuilt](https://github.com/cpp-linter/hatch-prebuilt): their `hatch_build.py` only says
+where the files come from, and the package checks every executable, works out the wheel tags and
+gives hatchling the files.
 
 [`templates/binary-wheel/`](https://github.com/cpp-linter/.github/tree/main/templates/binary-wheel)
 is a complete wheel repository to start a new one from; the
