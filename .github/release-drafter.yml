@@ -111,9 +111,9 @@ template: |
 
 autolabeler:
   - label: 'documentation'
-    files:
-      - '*.md'
-      - '*.rst'
+    # files:
+    #   - '*.md'
+    #   - '*.rst'
     branch:
       - '/docs{0,1}\/.+/'
   - label: 'bug'
