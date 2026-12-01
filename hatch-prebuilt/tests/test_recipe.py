@@ -135,7 +135,8 @@ def test_build_wheel(project, monkeypatch, platform, tag, script):
         data = "faketool_bin-1.2.3.data"
         assert f"{data}/scripts/{script}" in names
         assert archive.read(f"{data}/scripts/{script}") == BINARIES[platform]
-        assert archive.getinfo(f"{data}/scripts/{script}").external_attr >> 16 & 0o111
+        if not platform.startswith("windows"):  # Windows has no executable bit
+            assert archive.getinfo(f"{data}/scripts/{script}").external_attr >> 16 & 0o111
         assert f"{data}/data/share/man/man1/faketool.1" in names
         assert "faketool_bin-1.2.3.dist-info/licenses/upstream/LICENSE" in names
         wheel_file = archive.read("faketool_bin-1.2.3.dist-info/WHEEL").decode()
