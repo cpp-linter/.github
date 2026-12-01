@@ -1,7 +1,7 @@
 name: Prepare a wheel release
 
 # The release steps that the cpp-linter wheel repositories share, between
-# building the wheels (binary-wheels.yml or source-wheels.yml) and uploading
+# building the wheels (binary-wheels.yml) and uploading
 # them to PyPI: check that the release tag matches the built version, attest
 # the build provenance of the files, and attach them to the GitHub release.
 # The upload itself stays in each repository's publish.yml, because PyPI

@@ -3,7 +3,7 @@
 Organization-wide files for [cpp-linter](https://github.com/cpp-linter): the
 [profile README](https://github.com/cpp-linter/.github/blob/main/profile/README.md), the default
 contributing guide, code of conduct, security policy, support page, issue and pull request templates,
-reusable workflows, the wheel repository template and the brand assets.
+reusable workflows and the brand assets.
 
 [Website](https://cpp-linter.github.io/) ·
 [Get started](https://cpp-linter.github.io/getting-started/) ·
@@ -20,17 +20,12 @@ every repository that calls it on its next run. `main.yml` only runs this reposi
 builds and tests the Python wheels of the repositories that repackage prebuilt binaries
 ([ccache-wheel](https://github.com/cpp-linter/ccache-wheel),
 [llvm-cov-wheel](https://github.com/cpp-linter/llvm-cov-wheel),
-[clangd-wheel](https://github.com/cpp-linter/clangd-wheel)). Each of them calls it from its own
-`test.yml` with what is specific to it: the package name, the version file, the platforms to test
-on. The upload to PyPI stays in each repository's `publish.yml`, because PyPI trusted publishing
-does not work from inside a reusable workflow.
-
-[`source-wheels.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/source-wheels.yml)
-does the same for the repositories that compile an LLVM tool from source with cibuildwheel
-([clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements),
-[clang-include-cleaner](https://github.com/cpp-linter/clang-include-cleaner)): their `test.yml`
-calls it for one platform on pull requests, and their `publish.yml` for every platform before the
-PyPI upload.
+[clangd-wheel](https://github.com/cpp-linter/clangd-wheel),
+[clang-include-cleaner](https://github.com/cpp-linter/clang-include-cleaner),
+[clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements)). Each of them
+calls it from its own `test.yml` with what is specific to it: the package name, the version file,
+the platforms to test on. The upload to PyPI stays in each repository's `publish.yml`, because
+PyPI trusted publishing does not work from inside a reusable workflow.
 
 The rest of a wheel repository's release is shared too:
 [`wheel-release.yml`](https://github.com/cpp-linter/.github/blob/main/.github/workflows/wheel-release.yml)
@@ -44,15 +39,19 @@ notes above the changes (`header-command`).
 
 ## Binary wheel repositories
 
-The repositories that repackage prebuilt executables build their wheels with
+The wheel repositories build their wheels with
 [hatch-prebuilt](https://github.com/cpp-linter/hatch-prebuilt): their `hatch_build.py` only says
 where the files come from, and the package checks every executable, works out the wheel tags and
-gives hatchling the files.
+gives hatchling the files. To start a new one, copy the repository closest to it and rename:
 
-[`templates/binary-wheel/`](https://github.com/cpp-linter/.github/tree/main/templates/binary-wheel)
-is a complete wheel repository to start a new one from; the
-[templates README](https://github.com/cpp-linter/.github/blob/main/templates/README.md) lists the
-steps.
+- a tool from the [static binaries](https://github.com/cpp-linter/clang-tools-static-binaries):
+  [clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements), whose
+  `hatch_build.py` is a `StaticBinariesRecipe` that names the tool;
+- a tool whose upstream publishes its own binaries:
+  [ccache-wheel](https://github.com/cpp-linter/ccache-wheel).
+
+Then add a [pending trusted publisher](https://pypi.org/manage/account/publishing/) on PyPI
+(workflow `publish.yml`, environment `pypi`) and on TestPyPI (environment `testpypi`).
 
 ## Brand assets
 
