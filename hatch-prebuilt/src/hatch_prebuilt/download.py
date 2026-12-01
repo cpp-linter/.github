@@ -10,7 +10,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "hatch-binary-wheel (https://github.com/cpp-linter/.github)"
+USER_AGENT = "hatch-prebuilt (https://github.com/cpp-linter/.github)"
 
 
 def log(msg: str) -> None:

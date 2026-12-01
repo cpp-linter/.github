@@ -4,7 +4,7 @@ import urllib.error
 
 import pytest
 
-from hatch_binary_wheel import download
+from hatch_prebuilt import download
 
 
 def test_http_get_retries(monkeypatch):

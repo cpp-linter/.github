@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27", "hatch-binary-wheel>=0.1,<1"]
+requires = ["hatchling>=1.27", "hatch-prebuilt>=0.1,<1"]
 build-backend = "hatchling.build"
 
 [project]
@@ -30,10 +30,10 @@ Source = "https://github.com/cpp-linter/mytool-wheel"
 Issues = "https://github.com/cpp-linter/mytool-wheel/issues"
 
 [dependency-groups]
-build = ["build", "hatch-binary-wheel>=0.1,<1"]
+build = ["build", "hatch-prebuilt>=0.1,<1"]
 dev = [{ include-group = "build" }, "pre-commit"]
 
-# hatch_build.py (with hatch-binary-wheel) sets the version from
+# hatch_build.py (with hatch-prebuilt) sets the version from
 # mytool_version.txt, downloads and verifies the upstream files (metadata
 # hook), then puts the binary into the wheel (build hook).
 [tool.hatch.metadata.hooks.custom]

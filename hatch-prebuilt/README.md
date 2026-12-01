@@ -1,4 +1,4 @@
-# hatch-binary-wheel
+# hatch-prebuilt
 
 Build Python wheels that install prebuilt executables unchanged, with
 [hatchling](https://hatch.pypa.io/latest/). `pip install` or `uv pip install` puts the executable
@@ -13,7 +13,7 @@ The [cpp-linter](https://github.com/cpp-linter) wheel repositories use it:
 ## What it does
 
 A wheel repository describes its tool in `hatch_build.py`: which platforms it has, and how to
-download and verify the files of one version for one platform. hatch-binary-wheel does the rest:
+download and verify the files of one version for one platform. hatch-prebuilt does the rest:
 
 - picks the version (from a version file, or an environment variable so CI can build older
   versions) and the platform (from an environment variable, or the build machine);
@@ -24,7 +24,7 @@ download and verify the files of one version for one platform. hatch-binary-whee
   as shared scripts and any other files (man pages, headers) as shared data.
 
 It also has the download helpers the recipes share: retrying downloads, a download cache, SHA-512
-pins, minisign signatures (`hatch-binary-wheel[minisign]`) and archive extraction.
+pins, minisign signatures (`hatch-prebuilt[minisign]`) and archive extraction.
 
 ## A recipe
 
@@ -32,7 +32,7 @@ pins, minisign signatures (`hatch-binary-wheel[minisign]`) and archive extractio
 # hatch_build.py
 from pathlib import Path
 
-from hatch_binary_wheel import Platform, Recipe, Staged, cached_download, check_sha512
+from hatch_prebuilt import Platform, Recipe, Staged, cached_download, check_sha512
 
 URL = "https://example.com/mytool-{version}-{platform}{exe}"
 SHA512 = {...}
@@ -71,7 +71,7 @@ if __name__ == "__main__":
 ```toml
 # pyproject.toml
 [build-system]
-requires = ["hatchling>=1.27", "hatch-binary-wheel>=0.1,<1"]
+requires = ["hatchling>=1.27", "hatch-prebuilt>=0.1,<1"]
 build-backend = "hatchling.build"
 
 [project]
@@ -95,7 +95,7 @@ workflow builds and tests all of them.
 
 Tools from the
 [clang-tools-static-binaries](https://github.com/cpp-linter/clang-tools-static-binaries)
-releases need even less: `hatch_binary_wheel.static_binaries.StaticBinariesRecipe` knows the
+releases need even less: `hatch_prebuilt.static_binaries.StaticBinariesRecipe` knows the
 platforms, the file names and the SHA-512 pins in `sources.json`, so the recipe only names the
 tools.
 

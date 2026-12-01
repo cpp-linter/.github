@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "hatch-binary-wheel"
+name = "hatch-prebuilt"
 version = "0.1.0"
 description = "Build Python wheels that install prebuilt executables unchanged, with hatchling"
 readme = "README.md"
@@ -27,7 +27,7 @@ dependencies = ["hatchling>=1.27"]
 minisign = ["cryptography>=42"]
 
 [project.urls]
-Source = "https://github.com/cpp-linter/.github/tree/main/wheel-builder"
+Source = "https://github.com/cpp-linter/.github/tree/main/hatch-prebuilt"
 Issues = "https://github.com/cpp-linter/.github/issues"
 
 [dependency-groups]

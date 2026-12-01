@@ -1,4 +1,4 @@
-"""How the mytool wheels are built: hatch-binary-wheel does the work, this
+"""How the mytool wheels are built: hatch-prebuilt does the work, this
 file says where the files come from.
 
 Each wheel holds the official mytool binary for one platform, unchanged, and
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hatch_binary_wheel import (
+from hatch_prebuilt import (
     Platform,
     Recipe,
     Staged,

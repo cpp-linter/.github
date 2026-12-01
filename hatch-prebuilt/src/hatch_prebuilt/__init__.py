@@ -10,7 +10,7 @@ between::
 
     # hatch_build.py
     from pathlib import Path
-    from hatch_binary_wheel import Platform, Recipe, Staged
+    from hatch_prebuilt import Platform, Recipe, Staged
 
     class MyTool(Recipe):
         name = "mytool"
@@ -245,7 +245,7 @@ class Recipe:
 
         recipe = self
 
-        class BinaryWheelMetadataHook(MetadataHookInterface):
+        class PrebuiltMetadataHook(MetadataHookInterface):
             """Set the version and stage the files before hatchling reads
             `license-files`."""
 
@@ -254,14 +254,14 @@ class Recipe:
                 metadata["version"] = version
                 recipe.build_stage(recipe.selected_platform(), version)
 
-        return BinaryWheelMetadataHook
+        return PrebuiltMetadataHook
 
     def _build_hook(self) -> type:
         from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
         recipe = self
 
-        class BinaryWheelBuildHook(BuildHookInterface):
+        class PrebuiltBuildHook(BuildHookInterface):
             """Put the staged files into the wheel."""
 
             def initialize(self, version: str, build_data: dict) -> None:
@@ -278,7 +278,7 @@ class Recipe:
                 for name in manifest["data"]:
                     build_data["shared_data"][str(recipe.stage_dir / "data" / name)] = name
 
-        return BinaryWheelBuildHook
+        return PrebuiltBuildHook
 
     # --- command line ------------------------------------------------------
 

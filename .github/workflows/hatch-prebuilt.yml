@@ -1,27 +1,27 @@
-name: hatch-binary-wheel
+name: hatch-prebuilt
 
-# Tests the hatch-binary-wheel package in wheel-builder/. Running this
+# Tests the hatch-prebuilt package in hatch-prebuilt/. Running this
 # workflow by hand on main also uploads the package to PyPI (trusted
-# publishing; bump the version in wheel-builder/pyproject.toml first).
+# publishing; bump the version in hatch-prebuilt/pyproject.toml first).
 
 on:
   push:
     branches: [main]
     paths:
-      - wheel-builder/**
-      - .github/workflows/hatch-binary-wheel.yml
+      - hatch-prebuilt/**
+      - .github/workflows/hatch-prebuilt.yml
   pull_request:
     branches: [main]
     paths:
-      - wheel-builder/**
-      - .github/workflows/hatch-binary-wheel.yml
+      - hatch-prebuilt/**
+      - .github/workflows/hatch-prebuilt.yml
   workflow_dispatch:
 
 permissions: {}
 
 defaults:
   run:
-    working-directory: wheel-builder
+    working-directory: hatch-prebuilt
 
 jobs:
   test:
@@ -62,8 +62,8 @@ jobs:
         run: uvx twine check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: hatch-binary-wheel
-          path: wheel-builder/dist/
+          name: hatch-prebuilt
+          path: hatch-prebuilt/dist/
           if-no-files-found: error
 
   publish:
@@ -76,12 +76,12 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/hatch-binary-wheel/
+      url: https://pypi.org/project/hatch-prebuilt/
     permissions:
       id-token: write # trusted publishing
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: hatch-binary-wheel
+          name: hatch-prebuilt
           path: dist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

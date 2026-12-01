@@ -21,9 +21,9 @@ venv/
 .DS_Store
 Thumbs.db
 
-# hatch-binary-wheel
-wheel-builder/dist/
-wheel-builder/uv.lock
+# hatch-prebuilt
+hatch-prebuilt/dist/
+hatch-prebuilt/uv.lock
 .coverage
 __pycache__/
 .pytest_cache/

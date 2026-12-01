@@ -7,8 +7,8 @@ import tarfile
 import pytest
 from fakes import elf, macho, pe
 
-from hatch_binary_wheel import static_binaries
-from hatch_binary_wheel.static_binaries import PLATFORMS, StaticBinariesRecipe
+from hatch_prebuilt import static_binaries
+from hatch_prebuilt.static_binaries import PLATFORMS, StaticBinariesRecipe
 
 FAKE = {
     "linux-amd64": elf(62),
@@ -95,7 +95,7 @@ class Clangd(StaticBinariesRecipe):
 def release(monkeypatch):
     fake = FakeRelease()
     monkeypatch.setattr(static_binaries, "http_get", fake.http_get)
-    monkeypatch.setattr("hatch_binary_wheel.download.http_get", fake.http_get)
+    monkeypatch.setattr("hatch_prebuilt.download.http_get", fake.http_get)
     return fake
 
 

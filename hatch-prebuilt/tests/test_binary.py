@@ -5,7 +5,7 @@ import zipfile
 import pytest
 from fakes import elf, macho, pe, universal
 
-from hatch_binary_wheel import check_binary, extract, macos_tag
+from hatch_prebuilt import check_binary, extract, macos_tag
 
 
 def test_elf():

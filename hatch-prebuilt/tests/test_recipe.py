@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from fakes import elf, macho, pe
 
-from hatch_binary_wheel import Platform, Recipe, Staged
+from hatch_prebuilt import Platform, Recipe, Staged
 
 PLATFORMS = [
     Platform("linux-x86_64", "manylinux_2_17_x86_64", "elf-x86_64", "linux", "x86_64"),

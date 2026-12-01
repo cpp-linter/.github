@@ -5,7 +5,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from hatch_binary_wheel import verify_minisign
+from hatch_prebuilt import verify_minisign
 
 KEY_ID = b"12345678"
 
