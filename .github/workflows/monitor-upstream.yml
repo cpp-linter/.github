@@ -1,0 +1,108 @@
+name: Monitor upstream releases
+
+# Checks whether the upstream project of a cpp-linter wheel repository has a
+# release newer than the one in the repository's version file, and opens (or
+# updates) a pull request that updates the version file when it does. Merging
+# that pull request updates the release draft; publishing the draft uploads the
+# wheels to PyPI.
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: The upstream project's name, for the pull request, e.g. ccache or LLVM
+        type: string
+        required: true
+      version-file:
+        description: The file that holds the packaged version, e.g. ccache_version.txt
+        type: string
+        required: true
+      latest-command:
+        description: >-
+          A command that prints the latest upstream version, e.g.
+          gh api repos/ccache/ccache/releases/latest --jq .tag_name.
+          A leading v is dropped. GH_TOKEN is set.
+        type: string
+        required: true
+      update-command:
+        description: >-
+          A command that updates the repository to the new upstream version in
+          $VERSION. Empty means writing $VERSION to version-file.
+        type: string
+        required: false
+        default: ""
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check for a new ${{ inputs.name }} release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the branch
+      pull-requests: write # open the pull request
+    concurrency:
+      group: monitor-upstream-${{ github.repository }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Update the default branch, also when run by hand from another one.
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      - name: Compare with the latest ${{ inputs.name }} release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ inputs.name }}
+          VERSION_FILE: ${{ inputs.version-file }}
+          LATEST_COMMAND: ${{ inputs.latest-command }}
+          UPDATE_COMMAND: ${{ inputs.update-command }}
+        run: |
+          latest=$(bash -euo pipefail -c "$LATEST_COMMAND")
+          latest=${latest#v}
+          if ! [[ "$latest" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::Unexpected $NAME version '$latest'."
+            exit 1
+          fi
+          # Compare the upstream part of the packaged version: drop a .postN
+          # suffix and any packaging component beyond the upstream version.
+          packaged=$(cat "$VERSION_FILE")
+          packaged=${packaged%%.post*}
+          parts=$(echo "$latest" | tr -cd . | wc -c)
+          current=$(echo "$packaged" | cut -d. -f1-$((parts + 1)))
+          echo "Packaged: $current, latest $NAME release: $latest"
+          if [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)" = "$current" ]; then
+            echo "Up to date."
+            exit 0
+          fi
+          if [ -n "$UPDATE_COMMAND" ]; then
+            VERSION=$latest bash -euo pipefail -c "$UPDATE_COMMAND"
+          else
+            echo "$latest" > "$VERSION_FILE"
+          fi
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+          echo "branch=update-$(echo "$NAME" | tr '[:upper:] ' '[:lower:]-')" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the pull request
+        if: steps.latest.outputs.version != ''
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ github.token }}
+          sign-commits: true
+          base: ${{ github.event.repository.default_branch }}
+          branch: ${{ steps.latest.outputs.branch }}
+          delete-branch: true
+          commit-message: "feat: update ${{ inputs.name }} to ${{ steps.latest.outputs.version }}"
+          title: "feat: update ${{ inputs.name }} to ${{ steps.latest.outputs.version }}"
+          body: |
+            ${{ inputs.name }} ${{ steps.latest.outputs.version }} is out. This updates `${{ inputs.version-file }}` to it.
+
+            1. Close and reopen this pull request: GitHub does not start CI on a pull request
+               that a workflow opened. The CI builds and tests the wheels of the new version.
+            2. Merge it. The release draft becomes v${{ steps.latest.outputs.version }}.
+            3. Publish the [draft release](${{ github.server_url }}/${{ github.repository }}/releases)
+               to upload the wheels to PyPI.
