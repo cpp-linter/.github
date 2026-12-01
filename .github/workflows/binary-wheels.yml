@@ -9,14 +9,10 @@ name: Build and test binary wheels
 # workflow.
 #
 # What the calling repository provides:
-#   - a hatch-prebuilt recipe, configured in pyproject.toml or written in
-#     hatch_build.py: `python -m hatch_prebuilt platforms` (or, before
-#     hatch-prebuilt 0.3, `python hatch_build.py platforms`) prints the
-#     platforms to build; `python -m build --wheel` builds the wheel of the
-#     platform named in the environment variable `platform-variable` (and,
-#     when set, the version named in `version-variable`). With hatch-prebuilt
-#     0.3 or later, `python -m hatch_prebuilt info` gives the defaults of the
-#     inputs below, so a repository only sets what differs.
+#   - hatch_build.py: `python hatch_build.py platforms` prints the platforms to
+#     build; `python -m build --wheel` builds the wheel of the platform named in
+#     the environment variable `platform-variable` (and, when set, the version
+#     named in `version-variable`).
 #   - tests/smoke_test.py: `python tests/smoke_test.py --version VERSION` checks
 #     the tools installed in the environment of that Python, where VERSION is
 #     the wheel version. With `--bin DIR`, it checks the tools installed into
@@ -26,22 +22,18 @@ name: Build and test binary wheels
 #
 # The workflow uploads the wheels as the artifact `wheels`, and the files that
 # `release-files-command` writes to release/ as the artifact `release-files`.
-# Its last job, "All wheels pass", fails when any other job did not pass: it
-# is the one check a branch ruleset needs to require before auto-merge.
 
 on:
   workflow_call:
     inputs:
       package:
-        description: The PyPI name of the package, e.g. ccache-bin (by default, project.name in pyproject.toml)
+        description: The PyPI name of the package, e.g. ccache-bin
         type: string
-        required: false
-        default: ""
+        required: true
       version-file:
-        description: The file that holds the wheel version, e.g. ccache_version.txt (by default, the recipe's)
+        description: The file that holds the wheel version, e.g. ccache_version.txt
         type: string
-        required: false
-        default: ""
+        required: true
       versions:
         description: >-
           Wheel versions to build, separated by spaces; a leading v is dropped,
@@ -51,15 +43,14 @@ on:
         required: false
         default: ""
       version-variable:
-        description: The environment variable the recipe reads the version from, e.g. LLVM_VERSION (by default, the recipe's)
+        description: The environment variable hatch_build.py reads the version from, e.g. LLVM_VERSION
         type: string
         required: false
         default: ""
       platform-variable:
-        description: The environment variable the recipe reads the platform from, e.g. LLVM_PLATFORM (by default, the recipe's)
+        description: The environment variable hatch_build.py reads the platform from, e.g. LLVM_PLATFORM
         type: string
-        required: false
-        default: ""
+        required: true
       release-files-command:
         description: >-
           A command that writes extra files for the GitHub release to release/,
@@ -70,14 +61,13 @@ on:
       uv-targets:
         description: >-
           uv --python-platform targets, separated by spaces, that must each
-          resolve to one of the built wheels (by default, the recipe's).
+          resolve to one of the built wheels.
         type: string
-        required: false
-        default: ""
+        required: true
       macosx-deployment-target:
         description: >-
           The MACOSX_DEPLOYMENT_TARGET for the uv check, when the macOS wheels
-          need a newer macOS than uv assumes (by default, the recipe's).
+          need a newer macOS than uv assumes.
         type: string
         required: false
         default: ""
@@ -133,7 +123,6 @@ jobs:
     outputs:
       versions: ${{ steps.versions.outputs.versions }}
       first: ${{ steps.versions.outputs.first }}
-      package: ${{ steps.recipe.outputs.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,50 +131,12 @@ jobs:
         with:
           python-version: "3.x"
       - run: python -m pip install --group build
-      # The inputs win; the recipe (hatch-prebuilt 0.3 or later) fills in the rest.
-      - name: Read the recipe
-        id: recipe
-        env:
-          PACKAGE: ${{ inputs.package }}
-          VERSION_FILE: ${{ inputs.version-file }}
-          VERSION_VARIABLE: ${{ inputs.version-variable }}
-          PLATFORM_VARIABLE: ${{ inputs.platform-variable }}
-          UV_TARGETS: ${{ inputs.uv-targets }}
-          DEPLOYMENT_TARGET: ${{ inputs.macosx-deployment-target }}
-        run: |
-          if python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('hatch_prebuilt.__main__') is None)"; then
-            recipe="python -m hatch_prebuilt"
-            python -m hatch_prebuilt info > "$RUNNER_TEMP/info.json"
-          else
-            recipe="python hatch_build.py"
-            echo '{}' > "$RUNNER_TEMP/info.json"
-          fi
-          info() { jq -r --arg key "$1" '.[$key] // empty' "$RUNNER_TEMP/info.json"; }
-          if [ -z "$PACKAGE" ]; then
-            PACKAGE=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['name'])")
-          fi
-          {
-            echo "command=$recipe"
-            echo "package=$PACKAGE"
-            echo "version-file=${VERSION_FILE:-$(info version-file)}"
-            echo "version-variable=${VERSION_VARIABLE:-$(info version-variable)}"
-            echo "platform-variable=${PLATFORM_VARIABLE:-$(info platform-variable)}"
-            echo "uv-targets=${UV_TARGETS:-$(info uv-targets)}"
-            echo "macosx-deployment-target=${DEPLOYMENT_TARGET:-$(info macosx-deployment-target)}"
-          } > "$RUNNER_TEMP/recipe.txt"
-          cat "$RUNNER_TEMP/recipe.txt" | tee -a "$GITHUB_OUTPUT"
-          for key in version-file platform-variable uv-targets; do
-            if ! grep -q "^$key=." "$RUNNER_TEMP/recipe.txt"; then
-              echo "::error::Set the input $key: the recipe does not give it"
-              exit 1
-            fi
-          done
       - name: Choose the versions
         id: versions
         env:
           VERSIONS: ${{ inputs.versions }}
-          VERSION_FILE: ${{ steps.recipe.outputs.version-file }}
-          VERSION_VARIABLE: ${{ steps.recipe.outputs.version-variable }}
+          VERSION_FILE: ${{ inputs.version-file }}
+          VERSION_VARIABLE: ${{ inputs.version-variable }}
         run: |
           file_version=$(cat "$VERSION_FILE")
           # Accept release tags too: v23.1.6 -> 23.1.6.
@@ -199,20 +150,18 @@ jobs:
           # The tests below install the first one.
           echo "first=${versions%% *}" >> "$GITHUB_OUTPUT"
       # Each wheel downloads one version's binaries for one platform and
-      # verifies them (the recipe).
+      # verifies them (hatch_build.py).
       - name: Build the wheels
         env:
           VERSIONS: ${{ steps.versions.outputs.versions }}
-          VERSION_VARIABLE: ${{ steps.recipe.outputs.version-variable }}
-          PLATFORM_VARIABLE: ${{ steps.recipe.outputs.platform-variable }}
-          RECIPE: ${{ steps.recipe.outputs.command }}
+          VERSION_VARIABLE: ${{ inputs.version-variable }}
+          PLATFORM_VARIABLE: ${{ inputs.platform-variable }}
         run: |
           for version in $VERSIONS; do
             # Ask for the platforms with the version set, in case a version
             # has fewer of them.
-            # shellcheck disable=SC2086 # RECIPE is a command with arguments
             platforms=$(env ${VERSION_VARIABLE:+"$VERSION_VARIABLE=$version"} \
-              $RECIPE platforms)
+              python hatch_build.py platforms)
             for platform in $platforms; do
               env "$PLATFORM_VARIABLE=$platform" \
                 ${VERSION_VARIABLE:+"$VERSION_VARIABLE=$version"} \
@@ -232,10 +181,10 @@ jobs:
       # for every supported target too.
       - name: Check that uv finds a wheel for every platform
         env:
-          PACKAGE: ${{ steps.recipe.outputs.package }}
+          PACKAGE: ${{ inputs.package }}
           VERSIONS: ${{ steps.versions.outputs.versions }}
-          UV_TARGETS: ${{ steps.recipe.outputs.uv-targets }}
-          DEPLOYMENT_TARGET: ${{ steps.recipe.outputs.macosx-deployment-target }}
+          UV_TARGETS: ${{ inputs.uv-targets }}
+          DEPLOYMENT_TARGET: ${{ inputs.macosx-deployment-target }}
         run: |
           if [ -n "$DEPLOYMENT_TARGET" ]; then
             export MACOSX_DEPLOYMENT_TARGET="$DEPLOYMENT_TARGET"
@@ -269,7 +218,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(inputs.runners) }}
     env:
-      PACKAGE: ${{ needs.build.outputs.package }}
+      PACKAGE: ${{ inputs.package }}
       VERSION: ${{ needs.build.outputs.first }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -350,7 +299,7 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
           SETUP: ${{ matrix.setup }}
           PYTHON: ${{ matrix.python }}
-          PACKAGE: ${{ needs.build.outputs.package }}
+          PACKAGE: ${{ inputs.package }}
           VERSION: ${{ needs.build.outputs.first }}
         run: |
           docker run --rm ${PLATFORM:+--platform "$PLATFORM"} -v "$PWD:/w" -w /w \
@@ -360,24 +309,3 @@ jobs:
               /tmp/venv/bin/python -m pip install --no-index --find-links dist "$PACKAGE==$VERSION"
               PATH="/tmp/venv/bin:$PATH" /tmp/venv/bin/python tests/smoke_test.py --version "$VERSION"
             '
-
-  # One check for a branch ruleset to require: it fails unless every job
-  # above passed, whatever the test jobs are called.
-  all:
-    name: All wheels pass
-    if: always()
-    needs: [build, test, test-linux-containers]
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Check the results
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "Results: $RESULTS"
-          for result in $RESULTS; do
-            if [ "$result" != success ]; then
-              echo "::error::Not every job passed: $RESULTS"
-              exit 1
-            fi
-          done
