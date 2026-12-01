@@ -14,7 +14,11 @@ name: Build and test binary wheels
 #     the environment variable `platform-variable` (and, when set, the version
 #     named in `version-variable`).
 #   - tests/smoke_test.py: `python tests/smoke_test.py --version VERSION` checks
-#     the installed tools, where VERSION is the wheel version.
+#     the tools installed in the environment of that Python, where VERSION is
+#     the wheel version. With `--bin DIR`, it checks the tools installed into
+#     DIR instead, for `uv tool install` and `pip install --user`, which put
+#     the commands outside an environment (and on Windows, away from the
+#     environment's other files).
 #
 # The workflow uploads the wheels as the artifact `wheels`, and the files that
 # `release-files-command` writes to release/ as the artifact `release-files`.
@@ -247,6 +251,22 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then bin=.venv-uv/Scripts; else bin=.venv-uv/bin; fi
           uv pip install --python .venv-uv --no-index --find-links dist "$PACKAGE==$VERSION"
           PATH="$PWD/$bin:$PATH" "$bin/python" tests/smoke_test.py --version "$VERSION"
+      - name: Install with uv tool install and test
+        shell: bash
+        run: |
+          uv tool install --no-index --find-links dist "$PACKAGE==$VERSION"
+          bin=$(uv tool dir --bin)
+          if [ "$RUNNER_OS" = Windows ]; then path=$(cygpath -u "$bin"); else path=$bin; fi
+          PATH="$path:$PATH" python tests/smoke_test.py --version "$VERSION" --bin "$bin"
+          uv tool uninstall "$PACKAGE"
+      - name: Install with pip install --user and test
+        shell: bash
+        run: |
+          python -m pip install --user --no-index --find-links dist "$PACKAGE==$VERSION"
+          bin=$(python -c "import sysconfig; print(sysconfig.get_path('scripts', sysconfig.get_preferred_scheme('user')))")
+          if [ "$RUNNER_OS" = Windows ]; then path=$(cygpath -u "$bin"); else path=$bin; fi
+          PATH="$path:$PATH" python tests/smoke_test.py --version "$VERSION" --bin "$bin"
+          python -m pip uninstall --yes "$PACKAGE"
 
   test-linux-containers:
     name: Test ${{ matrix.name }}

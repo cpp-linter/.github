@@ -21,8 +21,8 @@ builds and tests the Python wheels of the repositories that repackage prebuilt b
 ([ccache-wheel](https://github.com/cpp-linter/ccache-wheel),
 [llvm-cov-wheel](https://github.com/cpp-linter/llvm-cov-wheel),
 [clangd-wheel](https://github.com/cpp-linter/clangd-wheel),
-[clang-include-cleaner](https://github.com/cpp-linter/clang-include-cleaner),
-[clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements)). Each of them
+[clang-include-cleaner](https://github.com/cpp-linter/clang-include-cleaner-wheel),
+[clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements-wheel)). Each of them
 calls it from its own `test.yml` with what is specific to it: the package name, the version file,
 the platforms to test on. The upload to PyPI stays in each repository's `publish.yml`, because
 PyPI trusted publishing does not work from inside a reusable workflow.
@@ -45,7 +45,7 @@ where the files come from, and the package checks every executable, works out th
 gives hatchling the files. To start a new one, copy the repository closest to it and rename:
 
 - a tool from the [static binaries](https://github.com/cpp-linter/clang-tools-static-binaries):
-  [clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements), whose
+  [clang-apply-replacements](https://github.com/cpp-linter/clang-apply-replacements-wheel), whose
   `hatch_build.py` is a `StaticBinariesRecipe` that names the tool;
 - a tool whose upstream publishes its own binaries:
   [ccache-wheel](https://github.com/cpp-linter/ccache-wheel).
