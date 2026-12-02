@@ -25,7 +25,7 @@ before every commit and on your laptop, at the same LLVM version.
 
 ### Get the tools themselves
 
-Static binaries of LLVM 12–23 for six platforms, downloaded 540,000+ times, and packaged for:
+Static binaries for LLVM 12–23 on six platforms, downloaded 540,000+ times. Also packaged for:
 
 - **PyPI**: [clang-include-cleaner](https://pypi.org/project/clang-include-cleaner/) ·
   [clang-apply-replacements](https://pypi.org/project/clang-apply-replacements/) ·
