@@ -23,13 +23,20 @@ before every commit and on your laptop, at the same LLVM version.
 | Locally or in other CI | [cpp-linter](https://github.com/cpp-linter/cpp-linter) | `pip install cpp-linter` |
 | Just the clang tools | [clang-tools](https://github.com/cpp-linter/clang-tools-pip) | `pip install clang-tools` |
 
-The clang tools also come as [static binaries](https://github.com/cpp-linter/clang-tools-static-binaries)
-for Linux, macOS and Windows, [npm packages](https://github.com/cpp-linter/clang-tools-npm),
-a [Homebrew tap](https://github.com/cpp-linter/homebrew-tap) for macOS,
-an [asdf plugin](https://github.com/cpp-linter/asdf-clang-tools) and
-[Docker images](https://github.com/cpp-linter/clang-tools-docker).
+### Get the tools themselves
+
+Static binaries for LLVM 12–23 on six platforms, downloaded 540,000+ times. Also packaged for:
+
+- **PyPI**: [clang-include-cleaner](https://pypi.org/project/clang-include-cleaner/) ·
+  [clang-apply-replacements](https://pypi.org/project/clang-apply-replacements/) ·
+  [llvm-cov](https://pypi.org/project/llvm-cov/) · [ccache-bin](https://pypi.org/project/ccache-bin/)
+- **More**: [npm](https://github.com/cpp-linter/clang-tools-npm) ·
+  [Homebrew](https://github.com/cpp-linter/homebrew-tap) ·
+  [asdf](https://github.com/cpp-linter/asdf-clang-tools) ·
+  [Docker](https://github.com/cpp-linter/clang-tools-docker) ·
+  [direct download](https://cpp-linter.github.io/clang-tools-static-binaries/)
 
 <sub>Maintained by two volunteers, [@shenxianpeng](https://github.com/shenxianpeng) and
-[@2bndy5](https://github.com/2bndy5). Sponsor the project through
-[Open Collective](https://opencollective.com/cpp-linter);
+[@2bndy5](https://github.com/2bndy5). Sponsor the project on
+[GitHub Sponsors](https://github.com/sponsors/cpp-linter);
 see the [sponsor tiers](https://cpp-linter.github.io/sponsor/#sponsor-tiers).</sub>
