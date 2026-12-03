@@ -29,7 +29,8 @@ Static binaries for LLVM 12–23 on six platforms, downloaded 540,000+ times. Al
 
 - **PyPI**: [clang-include-cleaner](https://pypi.org/project/clang-include-cleaner/) ·
   [clang-apply-replacements](https://pypi.org/project/clang-apply-replacements/) ·
-  [llvm-cov](https://pypi.org/project/llvm-cov/) · [ccache-bin](https://pypi.org/project/ccache-bin/)
+  [llvm-cov](https://pypi.org/project/llvm-cov/) · [clangd-bin](https://pypi.org/project/clangd-bin/) ·
+  [ccache-bin](https://pypi.org/project/ccache-bin/)
 - **More**: [npm](https://github.com/cpp-linter/clang-tools-npm) ·
   [Homebrew](https://github.com/cpp-linter/homebrew-tap) ·
   [asdf](https://github.com/cpp-linter/asdf-clang-tools) ·
