@@ -15,7 +15,6 @@ Ink `#26241F` · Paper `#FAF6EE`.
 | clang-tools-pip | `social/social-clang-tools-pip.png` |
 | clang-tools-docker | `social/social-clang-tools-docker.png` |
 | clang-tools-static-binaries | `social/social-clang-tools-static-binaries.png` |
-| clang-tools-wheel | `social/social-clang-tools-wheel.png` |
 | asdf-clang-tools | `social/social-asdf-clang-tools.png` |
 | cpp-linter.github.io | `social/social-cpp-linter.github.io.png` |
 
