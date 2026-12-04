@@ -27,10 +27,10 @@ before every commit and on your laptop, at the same LLVM version.
 
 Static binaries for LLVM 12–23 on six platforms, downloaded 540,000+ times. Also packaged for:
 
-- **PyPI**: [clang-include-cleaner](https://pypi.org/project/clang-include-cleaner/) ·
-  [clang-apply-replacements](https://pypi.org/project/clang-apply-replacements/) ·
-  [llvm-cov](https://pypi.org/project/llvm-cov/) · [clangd-bin](https://pypi.org/project/clangd-bin/) ·
-  [ccache-bin](https://pypi.org/project/ccache-bin/)
+- **PyPI**: [clangd-bin](https://pypi.org/project/clangd-bin/) ·
+  [llvm-cov](https://pypi.org/project/llvm-cov/) ·
+  [include-what-you-use](https://pypi.org/project/include-what-you-use/) ·
+  [all wheels](https://github.com/cpp-linter/wheels#packages)
 - **More**: [npm](https://github.com/cpp-linter/clang-tools-npm) ·
   [Homebrew](https://github.com/cpp-linter/homebrew-tap) ·
   [asdf](https://github.com/cpp-linter/asdf-clang-tools) ·
