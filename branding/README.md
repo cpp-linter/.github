@@ -28,20 +28,24 @@ Ink `#26241F` · Paper `#FAF6EE`.
 | Avatar — dark | `social/avatar-dark.png` | Dark backgrounds |
 | Avatar — gold tint | `social/avatar-tint.png` | Accent / alt avatar |
 
-## Status marks (120×120 PNG with SVG sources, transparent — shown at 20 px in front of bot comment headings)
+## Status marks
 
-Solid circles on a 20 px grid: brand green `#48B888` with a white check, brand gold `#F8C418`
-with a dark `#1F2328` exclamation mark, and red `#E5534B` with a white cross.
-The SVG files are the sources; GitHub comments use the PNG files.
+Brush marks drawn from the logo, shown in cpp-linter's comments, reviews and step summaries.
+`status/brush/make_marks.py` builds all six from `icon.png` (needs numpy and Pillow):
 
-| Status | File | Use |
-|--------|------|-----|
-| Passed | `status/passed.png` (`.svg`) | nothing to report |
-| Warned | `status/warned.png` (`.svg`) | findings (clang-format or clang-tidy warnings) |
-| Failed | `status/failed.png` (`.svg`) | a clang-tidy error, or clang-format failed to run |
+```bash
+cd branding/status/brush && python3 make_marks.py
+```
 
-cpp-linter v2 links them from `https://raw.githubusercontent.com/cpp-linter/.github/main/branding/status/`,
-so keep their names and location.
+| Status | Heading, 24 px | Row and inline, 20 px | On the site |
+|--------|----------------|-----------------------|-------------|
+| Passed | `passed.png` | `row-passed.png` | `hp.png`, `p.png` |
+| Warned | `warned.png` | `row-warned.png` | `hw.png`, `w.png` |
+| Failed | `failed.png` | `row-failed.png` | `hf.png`, `f.png` |
+
+cpp-linter loads them from `https://cpp-linter.github.io/m/` (the `docs/m/` folder of
+cpp-linter.github.io, names in the last column), so copy new versions there under those names.
+The solid circles in `status/` are the earlier set and are not used by cpp-linter.
 
 ## Source artwork
 `icon.png` (transparent check mark) · `wordmark.png` (full lockup, transparent) ·
