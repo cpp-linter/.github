@@ -25,6 +25,9 @@ their build plugin [hatch-prebuilt](https://pypi.org/project/hatch-prebuilt/).
 `publish: true`, publishes the release of a version that has none yet, through the
 cpp-linter-publisher GitHub App, so that the release starts the repository's `publish.yml`.
 
+`dependabot-auto-merge.yml` runs here every hour: the App turns on auto-merge for the patch and
+minor Dependabot pull requests of every repository whose default branch requires a status check.
+
 ## Brand assets
 
 [`branding/`](https://github.com/cpp-linter/.github/tree/main/branding) holds the logos, the social

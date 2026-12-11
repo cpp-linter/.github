@@ -1,0 +1,60 @@
+name: Dependabot auto-merge
+
+# Every hour, the cpp-linter-publisher App turns on auto-merge for the patch
+# and minor Dependabot pull requests in the repositories it is installed on,
+# where the default branch requires a status check (and no approving review).
+# GitHub then merges each one when its required checks pass. Majors, and
+# pull requests someone else pushed to, are left for a person. See
+# .github/scripts/dependabot-auto-merge.py for the rules.
+#
+# This runs here, on a schedule, instead of on each Dependabot pull request:
+# a workflow that Dependabot starts can only read Dependabot secrets, not the
+# App's private key.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Only print what would get auto-merge"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    if: github.repository == 'cpp-linter/.github' && vars.RELEASE_APP_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No repositories input: the token reaches every repository the App is
+      # installed on.
+      - name: Get a cpp-linter-publisher token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] every repository, checked one by one
+          permission-contents: write # merge
+          permission-pull-requests: write # turn on auto-merge
+
+      - name: Turn on auto-merge
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          DRY_RUN: ${{ inputs.dry-run || false }}
+          # .github: its reusable workflows reach every repository at @main.
+          # cpp-linter and cpp-linter-rs: 2bndy5 reviews their updates.
+          SKIP_REPOS: .github cpp-linter cpp-linter-rs
+        run: python3 .github/scripts/dependabot-auto-merge.py
