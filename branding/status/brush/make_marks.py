@@ -1,9 +1,12 @@
 """Build the cpp-linter status marks from the logo (../../icon.png).
 
-passed = the logo: amber ring + green brush check.
-warned / failed = the same ring with an amber "!" or a red brush X that
-breaks out of the ring's gap where the logo's check does.
-row-* = the glyph alone on the same ink tile, for table rows and inline use.
+Every mark is the status glyph alone on an ink tile: the logo's green brush
+check, an amber brush "!" or a red brush X.
+passed / warned / failed = 96 px, shown at 24 px in front of headings.
+row-* = 80 px, shown at 20 px in table rows and inline comments.
+The headings carry no logo ring: comments are usually posted by
+github-actions[bot], and a logo right under its avatar reads as a second
+sender. The brand stays in the "Powered by cpp-linter" footer.
 
 Refinements over the first set:
 - one shared box for all heading marks, every glyph inside a safe margin;
@@ -113,13 +116,6 @@ def bbox(img, thr=40):
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
-def compose(parts):
-    canvas = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
-    for p in parts:
-        canvas = Image.alpha_composite(canvas, p)
-    return canvas
-
-
 def mass_centre(img):
     a = np.array(img.getchannel("A")).astype(float)
     ys, xs = np.indices(a.shape)
@@ -147,38 +143,23 @@ def tile(art, out, scale, centre):
     return base.resize((out, out), Image.LANCZOS)
 
 
-def fit(boxes, out, content):
-    x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
-    x1 = max(b[2] for b in boxes); y1 = max(b[3] for b in boxes)
-    side = max(x1 - x0, y1 - y0)
-    return out * content / side, ((x0 + x1) / 2, (y0 + y1) / 2)
-
-
 def main(outdir=HERE):
-    ring_a, check_a = logo_layers()
-    ring = layer(ring_a, GOLD, grow=2)
+    _, check_a = logo_layers()
     check = layer(check_a, GREEN, grow=3)
     glyphs = {"passed": check, "warned": drawn(bang), "failed": drawn(cross)}
 
-    # heading marks: one shared box, so the ring sits in the same place in all three
-    heads = {n: compose([ring, g]) for n, g in glyphs.items()}
-    scale, centre = fit([bbox(h) for h in heads.values()], 96, 0.80)
-    for n, h in heads.items():
-        tile(h, 96, scale, centre).save(outdir / f"{n}.png")
-
-    # row marks: same optical size. Size by the square root of the bbox area
-    # (a tall thin "!" gets the same visual weight as the wide check), capped so
-    # nothing comes closer than ~14% to the edge; centre on the visual mass.
+    # Same optical size for every glyph: size by the square root of the bbox
+    # area (a tall thin "!" gets the same visual weight as the wide check),
+    # capped so nothing comes closer than ~12% to the edge; centre on the
+    # visual mass. Heading marks are the row marks drawn at 96 px.
     for n, g in glyphs.items():
         x0, y0, x1, y1 = bbox(g)
         w, h = x1 - x0, y1 - y0
-        target = 80 * 0.68  # px of sqrt(area)
-        s = min(target / math.sqrt(w * h), 80 * 0.76 / max(w, h))
-        mx, my = mass_centre(g)
-        bx, by = (x0 + x1) / 2, (y0 + y1) / 2
-        c = (0.5 * mx + 0.5 * bx, 0.5 * my + 0.5 * by)
-        tile(g, 80, s, c).save(outdir / f"row-{n}.png")
-
+        c = (0.5 * mass_centre(g)[0] + 0.5 * (x0 + x1) / 2,
+             0.5 * mass_centre(g)[1] + 0.5 * (y0 + y1) / 2)
+        for out, name in ((96, n), (80, f"row-{n}")):
+            s = min(out * 0.68 / math.sqrt(w * h), out * 0.76 / max(w, h))
+            tile(g, out, s, c).save(outdir / f"{name}.png")
 
 if __name__ == "__main__":
     main()

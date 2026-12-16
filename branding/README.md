@@ -30,7 +30,9 @@ Ink `#26241F` · Paper `#FAF6EE`.
 
 ## Status marks
 
-Brush marks drawn from the logo, shown in cpp-linter's comments, reviews and step summaries.
+Brush glyphs from the logo on an ink tile, shown in cpp-linter's comments, reviews and step summaries.
+Headings carry no logo ring: comments are usually posted by `github-actions[bot]`, and a logo right
+under its avatar reads as a second sender. The brand stays in the comment footer.
 `status/brush/make_marks.py` builds all six from `icon.png` (needs numpy and Pillow):
 
 ```bash
