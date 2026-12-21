@@ -10,7 +10,9 @@ Run from anywhere in the repository:
     uv run branding/profile-banner/generate.py
 
 The fonts in ./fonts are subset to the characters the banner uses and embedded,
-together with ./logo-72.png (branding/logo.png scaled to 72 px), so the SVG files
+together with ./logo-72.png (branding/logo.png scaled to 72 px) and the status
+marks ./mark-heading-48.png and ./mark-row-40.png (the marks cpp-linter puts in
+its comments, https://cpp-linter.github.io/m/hw.png and w.png), so the SVG files
 load nothing else. Edit the copy in the scene functions below and run it again.
 """
 
@@ -71,21 +73,25 @@ USED = {"b": set(), "s": set(), "m": set()}
 
 # ---------------------------------------------------------------- palette
 
+# The white and ink of https://cpp-linter.github.io (its shared.css), with the
+# logo's yellow as the only accent. The dark variant sits on GitHub's dark page.
 LIGHT = dict(
-    page="#FFFFFF", card="#F7F5EF", cardStroke="#E4DFD1", ink="#171A2E", muted="#5A5E70",
-    faint="#7D8092", yellow="#FFC20A", green="#40B385", indigo="#4051B5", panel="#FFFFFF",
-    panelStroke="#E4DFD1", strip="#F4F1E8", addBg="#E1F3E9", addText="#1F5E43", delBg="#FBE6E3",
-    delText="#8A2A1C", warnBg="#FFF4D6", warnIcon="#B7791F", noteBg="#ECEFFB", noteIcon="#4051B5",
-    track="#E4DFD1", fill="#171A2E", shadow="#171A2E", shadowOpacity="0.16", avatar="#171A2E",
-    button="#4051B5", highlight="#E1F3E9", line="#E4DFD1", cursorFill="#FFFFFF", cursorStroke="#171A2E",
+    page="#FFFFFF", card="#F7F7F8", cardStroke="#E8E8EB", ink="#0D0F14", muted="#5B606A",
+    faint="#8A8E96", yellow="#FFC20A", green="#40B385", link="#454A54", panel="#FFFFFF",
+    panelStroke="#E8E8EB", strip="#F6F7F9", addBg="#E6F4EC", addText="#1F5E43", delBg="#FBE9E7",
+    delText="#8A2A1C", warnBg="#FFF6DB", warnIcon="#B7791F", noteBg="#F2F3F5", noteIcon="#454A54",
+    track="#E8E8EB", fill="#0D0F14", shadow="#0D0F14", shadowOpacity="0.12", avatar="#0D0F14",
+    button="#0D0F14", buttonText="#FFFFFF", highlight="#E6F4EC", line="#E8E8EB",
+    cursorFill="#FFFFFF", cursorStroke="#0D0F14",
 )
 DARK = dict(
-    page="#0D1117", card="#16182A", cardStroke="#2A2E48", ink="#F4F2EC", muted="#A9AEC8",
-    faint="#8A8FAD", yellow="#FFC20A", green="#40B385", indigo="#8E9CF5", panel="#1E2136",
-    panelStroke="#353A5C", strip="#262A45", addBg="#173628", addText="#A3E2C2", delBg="#3A1F25",
-    delText="#F4B9AF", warnBg="#3A3220", warnIcon="#F2C14E", noteBg="#262B4D", noteIcon="#8E9CF5",
-    track="#353A5C", fill="#F4F2EC", shadow="#000000", shadowOpacity="0.45", avatar="#8E9CF5",
-    button="#5566D1", highlight="#173628", line="#353A5C", cursorFill="#FFFFFF", cursorStroke="#16182A",
+    page="#0D1117", card="#0B0D11", cardStroke="#22262D", ink="#EEEFF1", muted="#B3B7BF",
+    faint="#8A8E96", yellow="#FFC20A", green="#40B385", link="#B3B7BF", panel="#15181D",
+    panelStroke="#2D323A", strip="#1B1F25", addBg="#16281F", addText="#A3E2C2", delBg="#2E1A1D",
+    delText="#F4B9AF", warnBg="#2A2410", warnIcon="#F2C14E", noteBg="#1B1F25", noteIcon="#B3B7BF",
+    track="#2D323A", fill="#EEEFF1", shadow="#000000", shadowOpacity="0.45", avatar="#EEEFF1",
+    button="#EEEFF1", buttonText="#0B0D11", highlight="#16281F", line="#2D323A",
+    cursorFill="#FFFFFF", cursorStroke="#0B0D11",
 )
 
 # ---------------------------------------------------------------- primitives
@@ -179,11 +185,40 @@ def check_circle(c, cx, cy, r=8):
             f'stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
 
 
+def mark(c, kind, x, y, size):
+    """A status mark of cpp-linter's comments: kind "heading" or "row"."""
+    return f'<image href="{c["_marks"][kind]}" x="{x:g}" y="{y:g}" width="{size:g}" height="{size:g}"/>'
+
+
+def report(c, y, row_h=24):
+    """The heading and the Tool/Result table of cpp-linter's comment and step summary."""
+    out = [mark(c, "heading", IX, y - 15, 18),
+           text(IX + 25, y, "cpp-linter found 2 issues in 1 file", "s", 15, c["ink"], 600)]
+    tx, tw, col = IX, PANEL[2] - 28, IX + 138
+    ty = y + 12
+    out += [rect(tx, ty, tw, 20, c["strip"], rx=4),
+            text(tx + 8, ty + 14, "Tool", "s", 10.5, c["muted"], 600),
+            text(col, ty + 14, "Result", "s", 10.5, c["muted"], 600)]
+    rows = [("clang-format", "21.1.8", "1 file needs formatting"),
+            ("clang-tidy", "21.1.8", "1 warning, 1 fixable")]
+    for i, (tool, ver, result) in enumerate(rows):
+        ry = ty + 20 + i * row_h
+        tl = measure(tool, "s", 11.5, 600)
+        base = ry + row_h / 2 + 4.5
+        out.append(g([f'<path d="M{tx} {ry + row_h}h{tw}" stroke="{c["line"]}"/>',
+                      mark(c, "row", tx + 8, ry + row_h / 2 - 7, 14),
+                      text(tx + 28, base, tool, "s", 11.5, c["ink"], 600),
+                      text(tx + 28 + tl + 4, base, ver, "s", 11.5, c["muted"]),
+                      text(col, base, result, "s", 11.5, c["ink"])], cls=f"cl-r{i + 1}"))
+    return out
+
+
 # Scene titles are the headings of the cpp-linter-action README, and each chip is
 # the action input that turns the feature on. The strings inside the scenes match
-# what cpp-linter posts: annotation titles and messages (rest_api/github_api.py),
-# the report used by the thread comment and the step summary (rest_api/__init__.py),
-# the review headings (clang_tools/*.py) and the default auto-fix commit message.
+# what cpp-linter 2.0 (cpp-linter-rs) posts: annotation titles and messages
+# (rest_client/annotations.rs), the comment and step summary (rest_client/comment.rs),
+# the review comments (clang_tools/clang_tidy/mod.rs) and the action's default
+# auto-fix commit message.
 
 
 def scene_notes(c):
@@ -196,17 +231,18 @@ def scene_notes(c):
            text(IX, y + 63, "42", "m", 11, c["addText"]),
            text(IX + 22, y + 63, "+", "m", 11.5, c["addText"]),
            text(IX + 36, y + 63, "  char *end = 0;", "m", 11.5, c["addText"])]
-    a1y = y + 76
-    out.append(g([rect(x + 10, a1y, w - 20, 38, c["warnBg"], rx=6),
-                  warn_icon(c, x + 24, a1y + 14),
-                  text(x + 38, a1y + 16, "src/parser.cpp:42:15 [modernize-use-nullptr]", "s", 11, c["ink"], 600),
-                  text(x + 38, a1y + 31, "use nullptr", "s", 11, c["muted"])], cls="cl-a1"))
-    a2y = a1y + 44
-    out.append(g([rect(x + 10, a2y, w - 20, 52, c["noteBg"], rx=6),
-                  info_icon(c, x + 24, a2y + 13),
-                  text(x + 38, a2y + 16, "Run clang-format on src/parser.cpp", "s", 11, c["ink"], 600),
-                  text(x + 38, a2y + 31, "File src/parser.cpp does not conform to Custom", "s", 11, c["muted"]),
-                  text(x + 38, a2y + 45, "style guidelines. (lines 42)", "s", 11, c["muted"])], cls="cl-a2"))
+    a1y = y + 74
+    out.append(g([rect(x + 10, a1y, w - 20, 36, c["warnBg"], rx=6),
+                  warn_icon(c, x + 24, a1y + 13),
+                  text(x + 38, a1y + 15, "modernize-use-nullptr", "s", 11, c["ink"], 600),
+                  text(x + 38, a1y + 29, "use nullptr", "s", 11, c["muted"])], cls="cl-a1"))
+    a2y = a1y + 41
+    out.append(g([rect(x + 10, a2y, w - 20, 54, c["noteBg"], rx=6),
+                  info_icon(c, x + 24, a2y + 12),
+                  text(x + 38, a2y + 15, "clang-format", "s", 11, c["ink"], 600),
+                  text(x + 38, a2y + 29, "Line 42 does not match the style in .clang-format.", "s", 11, c["muted"]),
+                  text(x + 38, a2y + 44, "Run: clang-format -i --style=file --lines=42:42 src/parser.cpp",
+                       "m", 8.2, c["muted"])], cls="cl-a2"))
     return out
 
 
@@ -214,49 +250,33 @@ def scene_comment(c):
     x, y, w, h = PANEL
     out = author_row(c, y + 22, "commented")
     out.append(f'<path d="M{x} {y + 34}h{w}" stroke="{c["line"]}"/>')
-    out.append(text(IX, y + 58, "Cpp-Linter Report", "s", 16, c["ink"], 600))
-    out.append(warn_icon(c, IX + 6, y + 75))
-    out.append(text(IX + 18, y + 79, "Some files did not pass the configured checks!", "s", 11.5, c["ink"]))
-    r1 = y + 90
-    out.append(g([rect(x + 10, r1, w - 20, 30, c["strip"], rx=6), caret(c, IX + 2, r1 + 15),
-                  rich(IX + 14, r1 + 19, [("clang-format (v21.1.8) reports: ", 400, None),
-                                          ("1 file(s) not formatted", 600, None)], "s", 11.5, c["ink"])], cls="cl-r1"))
-    r2 = r1 + 36
-    out.append(g([rect(x + 10, r2, w - 20, 30, c["strip"], rx=6), caret(c, IX + 2, r2 + 15),
-                  rich(IX + 14, r2 + 19, [("clang-tidy (v21.1.8) reports: ", 400, None),
-                                          ("2 concern(s)", 600, None)], "s", 11.5, c["ink"])], cls="cl-r2"))
+    out += report(c, y + 62)
+    out.append(rich(IX, y + 152, [("Powered by ", 400, None), ("cpp-linter", 600, None)], "s", 10.5, c["muted"]))
     return out
 
 
 def scene_summary(c):
     x, y, w, h = PANEL
     out = [rect(x, y, w, 26, c["strip"]),
-           text(IX, y + 18, "cpp-linter summary", "s", 12, c["ink"], 600),
-           text(IX, y + 48, "Cpp-Linter Report", "s", 16, c["ink"], 600),
-           warn_icon(c, IX + 6, y + 62),
-           text(IX + 18, y + 66, "Some files did not pass the configured checks!", "s", 11.5, c["ink"]),
-           caret(c, IX + 2, y + 82),
-           rich(IX + 14, y + 86, [("clang-format (v21.1.8) reports: ", 400, None),
-                                  ("1 file(s) not formatted", 600, None)], "s", 11.5, c["ink"]),
-           f'<path d="M{IX} {y + 100}l4 4 4-4z" fill="{c["muted"]}"/>',
-           rich(IX + 14, y + 105, [("clang-tidy (v21.1.8) reports: ", 400, None),
-                                   ("2 concern(s)", 600, None)], "s", 11.5, c["ink"])]
-    out.append(g([f'<circle cx="{IX + 18}" cy="{y + 120}" r="1.8" fill="{c["ink"]}"/>',
-                  rich(IX + 24, y + 124, [("src/parser.cpp:42:15:", 600, None),
-                                          (" warning: [modernize-use-nullptr]", 400, None)], "s", 11, c["ink"]),
-                  rect(IX + 24, y + 130, 2.5, 14, c["line"]),
-                  text(IX + 32, y + 141, "use nullptr", "s", 11, c["muted"])], cls="cl-sd"))
-    out.append(text(IX, y + 166, "Job summary generated at run-time", "s", 10.5, c["muted"]))
+           text(IX, y + 18, "cpp-linter summary", "s", 12, c["ink"], 600)]
+    out += report(c, y + 50, row_h=21)
+    out.append(g([f'<path d="M{IX} {y + 138}l4 4 4-4z" fill="{c["muted"]}"/>',
+                  rich(IX + 14, y + 144, [("clang-tidy", 600, None), (": 1 warning, 1 fixable", 400, None)],
+                       "s", 11, c["ink"]),
+                  text(IX + 14, y + 163, "42", "m", 11, c["faint"]),
+                  rich(IX + 40, y + 163, [("use nullptr (fixable) ", 400, None),
+                                          ("modernize-use-nullptr", 400, c["link"])], "s", 11, c["ink"])],
+                 cls="cl-sd"))
     return out
 
 
 def scene_tidy_review(c):
     x, y, w, h = PANEL
     out = author_row(c, y + 22, "reviewed")
-    out.append(text(IX, y + 46, "clang-tidy diagnostics", "s", 13, c["ink"], 600))
-    out.append(f'<circle cx="{IX + 4}" cy="{y + 60}" r="1.8" fill="{c["ink"]}"/>')
-    out.append(rich(IX + 12, y + 64, [("use nullptr [", 400, None), ("modernize-use-nullptr", 400, c["indigo"]),
-                                      ("]", 400, None)], "s", 11.5, c["ink"]))
+    out.append(mark(c, "row", IX, y + 37, 14))
+    out.append(rich(IX + 20, y + 48, [("Warning", 600, None), (": ", 400, None),
+                                      ("modernize-use-nullptr", 400, c["link"])], "s", 12, c["ink"]))
+    out.append(text(IX, y + 66, "use nullptr", "s", 11.5, c["muted"]))
     bx, by, bw = x + 10, y + 74, w - 20
     rows = [("-", "  char *end = 0;", c["delBg"], c["delText"]),
             ("+", "  char *end = nullptr;", c["addBg"], c["addText"])]
@@ -274,14 +294,15 @@ def scene_tidy_review(c):
     btw = measure(label, "s", 11, 600) + 22
     btx, bty = x + w - 10 - btw, by + hb + 8
     out.append(rect(btx, bty, btw, 22, c["button"], rx=6))
-    out.append(text(btx + btw / 2, bty + 15, label, "s", 11, "#FFFFFF", 600, anchor="middle"))
+    out.append(text(btx + btw / 2, bty + 15, label, "s", 11, c["buttonText"], 600, anchor="middle"))
     return out
 
 
 def scene_format_review(c):
     x, y, w, h = PANEL
     out = author_row(c, y + 22, "reviewed")
-    out.append(text(IX, y + 46, "clang-format suggestion", "s", 13, c["ink"], 600))
+    out.append(rich(IX, y + 46, [("clang-format", 600, None), (" suggests this formatting.", 400, None)],
+                    "s", 12, c["ink"]))
     bx, by, bw = x + 10, y + 54, w - 20
     rows = [("-", "if(ok){return 1;}", c["delBg"], c["delText"]),
             ("+", "if (ok) {", c["addBg"], c["addText"]),
@@ -301,7 +322,7 @@ def scene_format_review(c):
     btw, bth = lw + 22, 22
     btx, bty = x + w - 10 - btw, by + 20 + 4 * 17 + 8
     out.append(g([rect(btx, bty, btw, bth, c["button"], rx=6),
-                  text(btx + btw / 2, bty + 15, label, "s", 11, "#FFFFFF", 600, anchor="middle")], cls="cl-btn"))
+                  text(btx + btw / 2, bty + 15, label, "s", 11, c["buttonText"], 600, anchor="middle")], cls="cl-btn"))
     # pointer that clicks the button
     cx, cy = btx + btw * 0.62, bty + bth * 0.55
     out.append(g([f'<path d="M0 0v15.5l4-3.6 2.8 6.2 2.6-1.1-2.7-6.1h5.4z" fill="{c["cursorFill"]}" '
@@ -320,10 +341,10 @@ def scene_autofix(c):
     hy = y + 66
     out.append(g([rect(x + 8, hy, w - 16, 50, c["highlight"], rx=8),
                   check_circle(c, IX + 7, hy + 18),
-                  text(IX + 22, hy + 22, "style: apply clang-format fixes", "s", 12, c["ink"], 600),
+                  text(IX + 22, hy + 22, "style: apply clang-format and clang-tidy fixes", "s", 12, c["ink"], 600),
                   text(IX + 22, hy + 39, "auto-fix · 2 files changed", "s", 11, c["muted"])], cls="cl-c2"))
-    out.append(text(IX, y + 146, "clang-format -i runs on the files with style issues,", "s", 11, c["muted"]))
-    out.append(text(IX, y + 161, "and the result is pushed to the pull request branch.", "s", 11, c["muted"]))
+    out.append(text(IX, y + 146, "The clang-format and clang-tidy fixes are committed", "s", 11, c["muted"]))
+    out.append(text(IX, y + 161, "to the pull request branch, under your name.", "s", 11, c["muted"]))
     return out
 
 
@@ -480,7 +501,9 @@ def subset_font(ff):
 
 
 def main():
-    variants = {"light": dict(LIGHT, _id="cll"), "dark": dict(DARK, _id="cld")}
+    marks = {kind: "data:image/png;base64," + base64.b64encode((HERE / name).read_bytes()).decode()
+             for kind, name in (("heading", "mark-heading-48.png"), ("row", "mark-row-40.png"))}
+    variants = {"light": dict(LIGHT, _id="cll", _marks=marks), "dark": dict(DARK, _id="cld", _marks=marks)}
     logo = base64.b64encode((HERE / "logo-72.png").read_bytes()).decode()
     logo_markup = f'<image href="data:image/png;base64,{logo}" x="{PX}" y="{PY}" width="36" height="36"/>'
     # draw first: the fonts are subset to the characters the drawing used

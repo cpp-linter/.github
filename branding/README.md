@@ -57,7 +57,8 @@ Browse everything live in **Brand Assets.dc.html**.
 
 ## Profile banner
 
-`profile-banner/generate.py` draws both banners. It embeds `profile-banner/logo-72.png` and the fonts in
+`profile-banner/generate.py` draws both banners in the website's white and ink colors. It embeds
+`profile-banner/logo-72.png`, the two status marks of cpp-linter's comments (`mark-*.png`) and the fonts in
 `profile-banner/fonts`, cut down to the characters the banner uses (SIL Open Font License, texts alongside).
 After changing the copy or the colors, run:
 
