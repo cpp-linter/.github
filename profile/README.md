@@ -18,9 +18,9 @@ before every commit and on your laptop, at the same LLVM version.
 
 | Where | Project | Start with |
 | :-- | :-- | :-- |
-| On every pull request | [cpp-linter-action](https://github.com/cpp-linter/cpp-linter-action) | `uses: cpp-linter/cpp-linter-action@v2` |
+| On every pull request | [cpp-linter-action](https://github.com/cpp-linter/cpp-linter-action) | `uses: cpp-linter/cpp-linter-action@v3` |
 | Before every commit | [cpp-linter-hooks](https://github.com/cpp-linter/cpp-linter-hooks) | `args: [--style=file, --version=21]` |
-| Locally or in other CI | [cpp-linter](https://github.com/cpp-linter/cpp-linter) | `pip install cpp-linter` |
+| Locally or in other CI | [cpp-linter](https://github.com/cpp-linter/cpp-linter-rs) | `pip install cpp-linter` |
 | Just the clang tools | [clang-tools](https://github.com/cpp-linter/clang-tools-pip) | `pip install clang-tools` |
 
 ### Get the tools themselves
